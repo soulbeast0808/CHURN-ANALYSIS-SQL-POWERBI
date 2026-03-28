@@ -1,0 +1,108 @@
+##
+CREATE DATABASE churn_analysis;
+USE churn_analysis;
+
+## create table 
+CREATE TABLE churn_data (
+    state VARCHAR(5),
+    account_length INT,
+    area_code INT,
+    phone_number VARCHAR(20),
+    international_plan VARCHAR(5),
+    voice_mail_plan VARCHAR(5),
+    number_vmail_messages INT,
+    total_day_minutes FLOAT,
+    total_day_calls INT,
+    total_day_charge FLOAT,
+    total_eve_minutes FLOAT,
+    total_eve_calls INT,
+    total_eve_charge FLOAT,
+    total_night_minutes FLOAT,
+    total_night_calls INT,
+    total_night_charge FLOAT,
+    total_intl_minutes FLOAT,
+    total_intl_calls INT,
+    total_intl_charge FLOAT,
+    customer_service_calls INT,
+    churn BOOLEAN
+);
+
+
+--1. Total Customers:
+
+SELECT COUNT(*) AS total_customers FROM churn_data;
+
+--2. Churn vs Non-churn
+
+SELECT churn, COUNT(*) as count 
+from churn_data
+GROUP BY churn;
+
+--3.Churn Percentage:
+
+SELECT 
+(SUM(CASE WHEN CHURN = TRUE THEN 1 ELSE 0 END) *100.0/ COUNT(*))
+FROM churn_data;
+
+--4. Avg Usage of Churned Customers:
+
+SELECT 
+AVG(total_day_minutes) as avg_day_minutes,
+AVG(total_eve_minutes)  as avg_eve_minutes,
+AVG(total_night_minutes) as avg_night_minutes
+FROM churn_data
+WHERE churn = TRUE;
+
+--5. Customer Service Calls Impact:
+
+SELECT customer_service_calls, COUNT(*) AS total, 
+       SUM(churn = TRUE) AS churned_customers
+FROM churn_data
+GROUP BY customer_service_calls
+ORDER BY customer_service_calls;
+
+--6. International Plan Effect:
+
+SELECT international_plan, 
+       COUNT(*) AS total_customers,
+       SUM(churn = TRUE) AS churned
+FROM churn_data
+GROUP BY international_plan;
+
+
+--7. Voice Mail Plan Effect:
+
+SELECT voice_mail_plan, 
+       COUNT(*) AS total,
+       SUM(churn = TRUE) AS churned
+FROM churn_data
+GROUP BY voice_mail_plan;
+
+ --8. Top States with Highest Churn:
+
+SELECT state, COUNT(*) AS churn_count
+FROM churn_data
+WHERE churn = TRUE
+GROUP BY state
+ORDER BY churn_count DESC
+LIMIT 10;
+
+
+--9. High Usage Customers Who Churn:
+
+SELECT *
+FROM churn_data
+WHERE churn = TRUE
+ORDER BY total_day_minutes DESC
+LIMIT 10;
+
+--10. Correlation-Type Insight (Charges vs Churn):
+
+SELECT 
+    churn,
+    AVG(total_day_charge) AS avg_day_charge,
+    AVG(total_eve_charge) AS avg_eve_charge,
+    AVG(total_night_charge) AS avg_night_charge
+FROM churn_data
+GROUP BY churn;
+

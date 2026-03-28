@@ -1,0 +1,11 @@
+customer_Service_calls,total,churned_customers
+0,697,0
+1,1181,0
+2,759,0
+3,429,0
+4,166,0
+5,66,0
+6,22,0
+7,9,0
+8,2,0
+9,2,0
